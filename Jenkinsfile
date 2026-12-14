@@ -16,14 +16,10 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                script {
-                    docker.build(
-                        "${IMAGE_NAME}:${BUILD_NUMBER}"
-                    )
-                    docker.build(
-                        "${IMAGE_NAME}:latest"
-                    )
-                }
+                sh '''
+                    docker build -t $IMAGE_NAME:$BUILD_NUMBER .
+                    docker tag $IMAGE_NAME:$BUILD_NUMBER $IMAGE_NAME:latest
+                '''
             }
         }
 
@@ -40,14 +36,14 @@ pipeline {
                         echo "$DOCKERHUB_TOKEN" | docker login \
                         -u "$DOCKERHUB_USERNAME" --password-stdin
 
-                        docker tag ${IMAGE_NAME}:${BUILD_NUMBER} \
-                        $DOCKERHUB_USERNAME/${IMAGE_NAME}:${BUILD_NUMBER}
+                        docker tag $IMAGE_NAME:$BUILD_NUMBER \
+                        $DOCKERHUB_USERNAME/$IMAGE_NAME:$BUILD_NUMBER
 
-                        docker tag ${IMAGE_NAME}:latest \
-                        $DOCKERHUB_USERNAME/${IMAGE_NAME}:latest
+                        docker tag $IMAGE_NAME:latest \
+                        $DOCKERHUB_USERNAME/$IMAGE_NAME:latest
 
-                        docker push $DOCKERHUB_USERNAME/${IMAGE_NAME}:${BUILD_NUMBER}
-                        docker push $DOCKERHUB_USERNAME/${IMAGE_NAME}:latest
+                        docker push $DOCKERHUB_USERNAME/$IMAGE_NAME:$BUILD_NUMBER
+                        docker push $DOCKERHUB_USERNAME/$IMAGE_NAME:latest
 
                         docker logout
                     '''
